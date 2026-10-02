@@ -1,0 +1,18 @@
+{
+  "name": "bridge-town",
+  "owner": {
+    "name": "Bridge Town",
+    "email": "support@bridgetown.builders",
+    "url": "https://bridgetown.builders"
+  },
+  "description": "Official Bridge Town plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "bridge-town",
+      "source": "./plugins/bridge-town",
+      "description": "Build, run, review, and share version-controlled Python financial models in Bridge Town.",
+      "category": "productivity",
+      "tags": ["finance", "fp-and-a", "financial-modeling", "mcp"]
+    }
+  ]
+}

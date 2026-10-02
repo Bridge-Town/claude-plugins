@@ -1,0 +1,20 @@
+{
+  "name": "bridge-town-marketplace",
+  "interface": {
+    "displayName": "Bridge Town Plugins"
+  },
+  "plugins": [
+    {
+      "name": "bridge-town",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bridge-town"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

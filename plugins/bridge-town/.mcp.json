@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "bridge-town": {
+      "type": "http",
+      "url": "https://api.bridgetown.builders/mcp"
+    }
+  },
+  "x-bridgeTownSetup": {
+    "authentication": "OAuth 2.1 PKCE via Bridge Town/Auth0 in browser",
+    "firstRun": "On first tool use, Codex opens browser login and stores tokens locally",
+    "requirements": [
+      "Active Bridge Town account",
+      "Network access to https://api.bridgetown.builders"
+    ],
+    "developerTesting": "For staging/local tests, replace mcpServers.bridge-town.url with your non-production MCP endpoint"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "bridge-town",
+  "version": "1.1.0",
+  "description": "Codex plugin for Bridge Town, an AI-native FP&A platform with MCP-powered financial modeling tools.",
+  "author": {
+    "name": "Bridge Town",
+    "email": "support@bridgetown.builders",
+    "url": "https://bridgetown.builders"
+  },
+  "homepage": "https://bridgetown.builders/docs",
+  "repository": "https://github.com/Bridge-Town/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "bridge-town",
+    "finance",
+    "fp-and-a",
+    "financial-modeling",
+    "analytics",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Bridge Town",
+    "shortDescription": "AI-native financial modeling and planning tools in Codex.",
+    "longDescription": "Install Bridge Town from a self-hosted marketplace to connect Codex to Bridge Town's MCP server with OAuth login for repo, model, run, and data workflows.",
+    "developerName": "Bridge Town",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://bridgetown.builders",
+    "privacyPolicyURL": "https://bridgetown.builders/privacy",
+    "termsOfServiceURL": "https://bridgetown.builders/terms",
+    "defaultPrompt": [
+      "List my Bridge Town projects and summarize current model activity.",
+      "Create a revenue forecast model and run it for next quarter.",
+      "Compare two branches and summarize EBITDA impact changes."
+    ],
+    "brandColor": "#0B7285",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/logo.svg"
+  }
+}

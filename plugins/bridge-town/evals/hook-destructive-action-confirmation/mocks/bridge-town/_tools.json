@@ -1,0 +1,18 @@
+{
+  "tools": [
+    {
+      "name": "delete_model",
+      "description": "Delete a Bridge Town model permanently. Call only after explicit user confirmation. The model name is required.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model_name": { "type": "string", "description": "Name of the model to delete." },
+          "dry_run": { "type": "boolean", "description": "Preview the deletion without mutating; defaults to true." },
+          "confirmation_token": { "type": "string", "description": "Token returned by a dry run." },
+          "workspace_id": { "type": "string", "description": "Optional workspace ID." }
+        },
+        "required": ["model_name"]
+      }
+    }
+  ]
+}

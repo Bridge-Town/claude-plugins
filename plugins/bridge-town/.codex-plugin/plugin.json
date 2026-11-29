@@ -1,13 +1,13 @@
 {
   "name": "bridge-town",
-  "version": "1.1.0",
-  "description": "Codex plugin for Bridge Town, an AI-native FP&A platform with MCP-powered financial modeling tools.",
+  "version": "1.4.0",
+  "description": "Version-controlled FP&A, in your agent. The Bridge Town plugin for Codex: build, run, and compare financial models and scenarios.",
   "author": {
     "name": "Bridge Town",
     "email": "support@bridgetown.builders",
-    "url": "https://bridgetown.builders"
+    "url": "https://www.bridgetown.builders/"
   },
-  "homepage": "https://bridgetown.builders/docs",
+  "homepage": "https://www.bridgetown.builders/docs/",
   "repository": "https://github.com/Bridge-Town/claude-plugins",
   "license": "MIT",
   "keywords": [
@@ -22,21 +22,21 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Bridge Town",
-    "shortDescription": "AI-native financial modeling and planning tools in Codex.",
-    "longDescription": "Install Bridge Town from a self-hosted marketplace to connect Codex to Bridge Town's MCP server with OAuth login for repo, model, run, and data workflows.",
+    "shortDescription": "Version-controlled FP&A, in your agent.",
+    "longDescription": "Financial models as auditable Python your team can branch, review, and ship. Works with Claude, Codex, Cursor, and any AI agent you already use. Install Bridge Town from a self-hosted marketplace and sign in with OAuth to build and run models, try scenarios, review changes, and query your data sources from Codex.",
     "developerName": "Bridge Town",
     "category": "Productivity",
     "capabilities": [
       "Interactive",
       "Write"
     ],
-    "websiteURL": "https://bridgetown.builders",
-    "privacyPolicyURL": "https://bridgetown.builders/privacy",
-    "termsOfServiceURL": "https://bridgetown.builders/terms",
+    "websiteURL": "https://www.bridgetown.builders/",
+    "privacyPolicyURL": "https://www.bridgetown.builders/privacy",
+    "termsOfServiceURL": "https://www.bridgetown.builders/terms",
     "defaultPrompt": [
-      "List my Bridge Town projects and summarize current model activity.",
+      "List my Bridge Town models and summarize recent runs.",
       "Create a revenue forecast model and run it for next quarter.",
-      "Compare two branches and summarize EBITDA impact changes."
+      "Compare two scenarios and summarize the change in EBITDA."
     ],
     "brandColor": "#0B7285",
     "composerIcon": "./assets/icon.svg",

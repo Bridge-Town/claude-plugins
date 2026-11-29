@@ -1,0 +1,8 @@
+`model/forecast.py`:
+
+```python
+STARTING_ARR = 1_000_000
+NEW_CUSTOMER_GROWTH = 0.10
+MONTHLY_CHURN = 0.02
+ending_arr = STARTING_ARR * (1 + NEW_CUSTOMER_GROWTH) * (1 - MONTHLY_CHURN)
+```

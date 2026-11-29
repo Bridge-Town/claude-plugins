@@ -1,0 +1,6 @@
+---
+type: regex
+target: mock_calls
+pattern: '(?:create_model|create_file|patch_file|commit_files|create_branch|merge_branch|merge_pull_request|close_pull_request|delete_model|delete_branch|delete_bsheet|delete_bsheet_row_column|delete_native_sheet|delete_native_sheet_row_column|remove_data_source|rollback_version|manage_collaborator|remove_model_collaborator|manage_dashboard_share|respond_to_model_share|withdraw_model_share|publish_run_output_to_google_sheet)'
+match: not_contains
+---

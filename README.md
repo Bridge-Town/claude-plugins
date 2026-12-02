@@ -5,7 +5,7 @@ Codex.
 
 | Plugin | Description |
 | --- | --- |
-| [`bridge-town`](plugins/bridge-town/) | Build, run, review, and share version-controlled Python financial models: Bridge Town MCP server with OAuth sign-in, FP&A workflow skills, a model-review agent, and confirmation guardrails. |
+| [`bridge-town`](plugins/bridge-town/) | Build, run, review, and share version-controlled Python financial models: Bridge Town MCP server with OAuth sign-in, FP&A workflow skills, a model-review agent, and server-side previews for destructive changes. |
 
 ## Install in Claude Code
 

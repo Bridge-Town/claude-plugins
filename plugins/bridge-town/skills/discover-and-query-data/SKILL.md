@@ -130,9 +130,9 @@ anything:
 list_data_sources(model_name="<model_name>", data_source_id="<id from list_data_sources>", include_snapshots=true)
 ```
 
-This shows every current/historical/detached snapshot for that one source —
-including file-upload generations, which `list_snapshots` cannot see — plus a
-`deletable` flag per snapshot. If a source is genuinely the wrong one,
+This shows every current, historical and detached snapshot for that one
+source, including file-upload generations, plus a `deletable` flag per
+snapshot. If a source is genuinely the wrong one,
 `remove_data_source(action="detach")` removes it from future runs without
 deleting any retained snapshot lineage (dry-run by default; pass the returned
 `confirmation_token` with `dry_run=False` to confirm). Only use

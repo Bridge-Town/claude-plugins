@@ -204,19 +204,20 @@ conversation:
   (`delete_model`, `delete_branch`, `delete_bsheet`,
   `delete_bsheet_row_column`, `remove_data_source`);
 - restoring an earlier version or adopting a scenario or review
-  (`rollback_version`, `merge_branch`, `merge_pull_request`), or closing a
-  review (`close_pull_request`);
+  (`rollback_version`, `merge_branch`, `merge_pull_request`), approving or
+  rejecting a review (`submit_pull_request_review`), or closing a review
+  (`close_pull_request`);
 - adding, changing, or removing collaborators, dashboard shares, model
   shares, or workspace templates (`manage_collaborator`,
   `manage_dashboard_share`, `manage_workspace_template`,
   `request_model_share`, `respond_to_model_share`, `sync_shared_model`);
 - publishing or handing out results (`publish_run_output_to_google_sheet`,
   `append_google_sheet_rows`, `create_dashboard`,
-  `create_export_download_link`);
+  `create_export_download_link`, `export_run_output`);
 - stopping or discarding work in progress (`cancel_run`, `cancel_import`,
   `discard_staged_edit`, `archive_commentary`).
 
-The plugin's hook also asks the user to confirm these calls in Claude Code.
+Every Bridge Town tool that changes data is annotated as a write, so Claude Code can ask the user before running it, depending on their approval settings. Deletes, merges, rollbacks and Google Sheets publishing also require a preview step on the server before anything changes.
 
 ## Related skills
 

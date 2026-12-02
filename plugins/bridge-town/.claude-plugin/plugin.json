@@ -1,7 +1,7 @@
 {
   "name": "bridge-town",
   "displayName": "Bridge Town",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Build, run, review, and share version-controlled Python financial models in Bridge Town. Bundles the Bridge Town MCP server (OAuth sign-in), FP&A workflow skills, a model-review agent, and confirmation guardrails for irreversible actions.",
   "author": {
     "name": "Bridge Town",

@@ -13,7 +13,7 @@ Placeholders in angle brackets stand for values from the conversation:
 - `<tenant_name>`: the user's company or workspace name, used only in prose and comments.
 - `<workbook_description>`: a one-line description of the workbook the user supplied.
 
-Bridge Town MCP tools used here: `create_upload_link`, `get_transfer`, `ingest_file_upload`, `list_data_sources`, `query_data`, `create_file`, `commit_files`, `run_model`, `get_run`, `create_dashboard`, `manage_dashboard_share`.
+Bridge Town MCP tools used here: `create_upload_link`, `get_transfer`, `commit_files`, `cancel_import`, `ingest_file_upload`, `list_data_sources`, `query_data`, `create_file`, `run_model`, `get_run`, `create_dashboard`, `manage_dashboard_share`.
 
 You are helping **<tenant_name>** convert an Excel financial model into a
 Bridge Town Python model named **<model_name>**.
@@ -39,12 +39,12 @@ to pick the file.
 Give the person the `upload_url` with the result's `message`, in your own
 words: the link opens the upload page for **<model_name>**, works
 once, and expires in an hour. When they say it's uploaded, call
-`get_transfer(job_id=<staged_upload_id>, kind="upload")` to confirm the
-workbook arrived, then start the conversion with
-`POST /api/models/<model_name>/excel-conversions` and that
-`staged_upload_id`, and keep the job's `job_id` for your own calls. Keep the
-`staged_upload_id` to yourself; the person never needs it. If the link
-expired, create a new one.
+`get_transfer(job_id=<staged_upload_id>, kind="upload")`. The conversion
+starts by itself as soon as the workbook arrives, and the result's
+`conversion_job_id` is the job to follow. Keep the `staged_upload_id` and the
+`conversion_job_id` to yourself; the person never needs them. If the link
+expired, or the result says the conversion couldn't start, create a new link
+and ask them to upload again.
 
 **If you can make authenticated requests to the Bridge Town API** and
 already hold the file, you may stage it yourself instead:
@@ -53,58 +53,61 @@ already hold the file, you may stage it yourself instead:
    check the returned expiry, size and type limits.
 2. Upload the file to the returned `upload_url` (multipart field `workbook`).
 3. `POST /api/models/<model_name>/excel-conversions` with the
-   `staged_upload_id` to start the conversion job.
+   `staged_upload_id` to start the conversion job, and follow its `job_id`
+   from Step 2 on as the `conversion_job_id`.
 
 Never embed workbook bytes in a prompt or a tool argument.
 
-**If you cannot reach the conversion API at all**, the web upload is still
-the fallback: ask the person to upload the file in the Bridge Town web app
-(Data sources, then Add data source, then Upload file) and to choose
-**Convert the logic** when asked how to use it. Then ask them to tell you
-when the upload is done and continue from what the web app shows them.
+**If neither works**, the web upload is the last fallback: ask the person to
+upload the file in the Bridge Town web app (Data sources, then Add data
+source, then Upload file) and to choose **Convert the logic** when asked how
+to use it. Then ask them to tell you when the upload is done and continue
+from what the web app shows them.
 
-`ingest_file_upload` is not a fallback for conversion: it stores only the
-cached cell values as a data source, not the formulas.
+`ingest_file_upload` with a file is not a fallback for conversion: it stores
+only the cached cell values as a data source, not the formulas.
 
 ## Step 2 — Follow the conversion job
 
-The conversion job runs through these phases in order:
-
-| Phase | What it does |
-|---|---|
-| `upload_validation` | Size, MIME, zip-safety, and encryption checks |
-| `profiling` | Parse workbook structure: sheets, named ranges, tables, formula graph |
-| `formula_classification` | Classify each formula as supported, unsupported, or volatile |
-| `python_generation` | Translate supported formulas to Bridge Town Python |
-| `parity_check` | Compare generated outputs to cached workbook values |
-| `dashboard_planning` | Map converted outputs to chart schemas |
-| `completed` | All artifacts ready for review |
-
-Poll until the phase is `completed` or `failed`:
+Poll until `status` is `completed` or `failed`:
 
 ```
-GET /api/models/<model_name>/excel-conversions/{job_id}
+get_transfer(job_id=<conversion_job_id>, kind="conversion")
 ```
+
+The job reports a `phase` as it works through the workbook: `profile`
+(sheets, named ranges, tables and the formula graph), `conversion`
+(supported formulas translated to Python), `parity` (results compared with
+the workbook's saved values) and, when there are charts to propose,
+`dashboard_planning`.
 
 While it runs, tell the person in plain words: *"We're converting the
 workbook. This usually takes a minute or two."* Do not read phase names to
-them.
+them. If they no longer want it, stop it with
+`cancel_import(job_id=<conversion_job_id>, kind="conversion")`.
 
-If the phase is `failed`, use the response's `error_code` to decide what to
-do, and tell the person what happened in plain words. If the file still
-holds valid rows and columns, offer to bring in the numbers instead of the
-logic (`POST .../{job_id}/recover-as-upload`), and do it only if they agree.
+If the status is `failed`, the result's `message` and `error_code` say what
+happened; tell the person in plain words. If the file still holds valid rows
+and columns, offer to bring in the numbers instead of the logic, and do it
+only if they agree:
+
+```
+ingest_file_upload(model_name="<model_name>", source_name="<name>",
+                   conversion_job_id=<conversion_job_id>)
+```
 
 ## Step 3 — Review the conversion report with the user
 
-When the job is `completed`, share the conversion summary with the user:
+When the job is `completed`, the result's `report` holds the summary. Share
+it with the user:
 
-1. **Structure overview** — how many sheets, named ranges, tables and
-   formulas the workbook has.
+1. **Structure overview** — how many formulas the workbook has, and how many
+   were converted (`report.formulas`).
 
-2. **Findings** — formulas that were not converted. Describe each one by
-   sheet and line name ("the FX rate on the Assumptions sheet uses
-   INDIRECT"), and ask whether the model depends on it. Common findings:
+2. **Findings** — formulas that were not converted (`report.findings`, at
+   most 50; `findings_total` says how many there are). Describe each one by
+   sheet and cell ("the FX rate on the Assumptions sheet uses INDIRECT"),
+   and ask whether the model depends on it. Common findings:
    - VBA macros (cannot be executed — must be rewritten)
    - External workbook links (cannot be resolved — source must be provided)
    - `OFFSET`, `INDIRECT`, `NOW`, `TODAY`, `RAND` (volatile — must become
@@ -112,35 +115,43 @@ When the job is `completed`, share the conversion summary with the user:
    - Circular references (skipped — manual fix required)
    - Power Query / pivot tables (not supported in v1)
 
-3. **Parity report** — which outputs matched the workbook's saved values and
-   which did not, named by sheet and line and stated in money. A mismatch
-   does not always mean an error — the saved Excel values may be stale. Ask
-   the user to review the mismatches.
+3. **Parity report** — how many of the workbook's saved values the
+   generated checks compare against (`report.parity_cells_checked`). Name
+   any output that does not match by sheet and line and state it in money.
+   A mismatch does not always mean an error — the saved Excel values may be
+   stale. Ask the user to review the mismatches.
 
-4. **What will be added** — describe the generated pieces by what they do
-   (the assumptions, the calculations, the outputs for charts, the checks
-   against the workbook, and a notes page listing the findings). Keep file
-   paths and artifact IDs for your own calls.
+4. **What will be added** — describe the generated pieces by what they do,
+   using each file's `description` (the assumptions, the calculations, the
+   outputs for charts, the checks against the workbook, and a notes page
+   listing the findings). Keep file paths and `artifact_id` values for your
+   own calls.
 
-5. **Dashboard candidates** — the proposed charts from the `dashboard_plan`
-   artifact, named by what they show.
+5. **Dashboard candidates** — when `report.dashboard_plan_artifact_id` is
+   set, the conversion proposed charts; name them by what they show.
 
 Ask the user: *"Shall I add the converted model to **<model_name>**?"*
 Do not apply without an explicit yes.
 
 ## Step 4 — Apply the confirmed files
 
-After the user confirms, apply the selected artifacts through the conversion
-job, so the files land exactly as reviewed:
+After the user confirms, apply the selected files through the conversion
+job, so they land exactly as reviewed:
 
 ```
-POST /api/models/<model_name>/excel-conversions/{job_id}/apply
-     selected_artifact_ids=[...], commit_message="feat: apply Excel conversion (reviewed)"
+commit_files(
+  model_name="<model_name>",
+  commit_message="feat: apply Excel conversion (reviewed)",
+  conversion={"job_id": <conversion_job_id>, "artifact_ids": [<approved artifact_id>, ...]},
+)
 ```
 
-Do not also write those artifacts with `create_file` or `commit_files`. If
-you cannot reach the API, the person can apply the conversion from the same
-page in the web app; continue at Step 5 once they have.
+Do not also write those files with `create_file` or a `files` list. A host
+with REST access may instead call
+`POST /api/models/<model_name>/excel-conversions/{job_id}/apply` with
+`selected_artifact_ids`. If neither is possible, the person can apply the
+conversion from the same page in the web app; continue at Step 5 once they
+have.
 
 ## Step 5 — Run the generated project
 
@@ -163,7 +174,7 @@ name you need — do not re-poll `get_run` or ask which output to use.
 
 ## Step 6 — Create dashboards from run outputs
 
-Use the `dashboard_plan` from the conversion job to propose chart
+Use the conversion's dashboard plan, when it has one, to propose chart
 candidates, and create each one the user approves:
 
 ```

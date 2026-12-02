@@ -1,6 +1,6 @@
 {
   "name": "bridge-town",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Version-controlled FP&A, in your agent. The Bridge Town plugin for Codex: build, run, and compare financial models and scenarios.",
   "author": {
     "name": "Bridge Town",
